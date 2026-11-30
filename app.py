@@ -32,3 +32,14 @@ def add_note():
 
 if __name__ == "__main__":
     app.run(host=os.environ.get("HOST", "127.0.0.1"), port=5000, debug=os.environ.get("FLASK_DEBUG") == "1")
+
+
+    # 1. Hardcoded secret (near the top, after app = Flask(__name__))
+app.config["SECRET_KEY"] = "supersecret123"
+
+# 2. SQL query built by joining text (inside a route)
+query = "SELECT * FROM notes WHERE id = " + note_id
+cursor.execute(query)
+
+# 3. Debug mode on (at the very bottom)
+app.run(debug=True)
