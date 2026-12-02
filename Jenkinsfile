@@ -27,7 +27,7 @@ pipeline {
             }
         }
 
-        stage('SAST') {
+        stage('SAST - Semgrep') {
             steps {
                 sh '''
                     semgrep scan \
@@ -37,6 +37,25 @@ pipeline {
                       --text-output=semgrep-report.txt \
                       --sarif-output=semgrep-report.sarif
                 '''
+            }
+        }
+
+        stage('SAST - SonarQube') {
+            steps {
+                script {
+                    def scannerHome = tool 'sonar-scanner'
+                    withSonarQubeEnv('sonarqube') {
+                        sh "${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=campus-notes -Dsonar.sources=. -Dsonar.exclusions=.venv/**"
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
             }
         }
     }
@@ -49,7 +68,7 @@ pipeline {
             echo 'No blocking security findings. Code can move on.'
         }
         failure {
-            echo 'Pipeline failed. Open Build Artifacts > semgrep-report.txt to see why.'
+            echo 'Pipeline failed. Check the Semgrep report or the SonarQube dashboard.'
         }
     }
 }
