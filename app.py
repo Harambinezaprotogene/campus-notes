@@ -4,7 +4,7 @@ from flask import Flask, request, jsonify
 
 app = Flask(__name__)
 DB = "notes.db"
-
+app.config["SECRET_KEY"] = "supersecret123"
 
 def get_db():
     conn = sqlite3.connect(DB)
@@ -15,7 +15,7 @@ def get_db():
 @app.route("/notes/<note_id>")
 def get_note(note_id):
     conn = get_db()
-    row = conn.execute("SELECT id, title, body FROM notes WHERE id = ?", (note_id,)).fetchone()
+    row = conn.execute("SELECT id, title, body FROM notes WHERE id = " + note_id).fetchone()
     if row is None:
         return jsonify({"error": "not found"}), 404
     return jsonify({"id": row[0], "title": row[1], "body": row[2]})
